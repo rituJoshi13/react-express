@@ -2,6 +2,7 @@ import { useState, FormEvent } from "react";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import { login, reset } from "../../features/authSlice";
 import { useNavigate } from "react-router-dom";
+import { addToast } from "../../features/toastSlice";
 
 const Login = () => {
   const [formData, setFormData] = useState({ email: "", password: "" });
@@ -16,14 +17,23 @@ const Login = () => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  const onSubmit = async (e: FormEvent) => {
+  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // Dispatch the Login Thunk
-    const resultAction = await dispatch(login(formData));
+    try {
+      const user = await dispatch(login(formData)).unwrap();
 
-    // If login succeeds, navigate away
-    if (login.fulfilled.match(resultAction)) {
-      navigate("/dashboard"); // Or wherever you want them to go
+      // Logic: If user has a 'mustChangePassword' flag or you just want it immediate:
+      if (user) {
+        dispatch(
+          addToast({
+            message: "Login successful! Please update your password.",
+            type: "success",
+          }),
+        );
+        navigate("/update-password"); // Redirect to the update page
+      }
+    } catch (err) {
+      dispatch(addToast({ message: err as string, type: "error" }));
     }
   };
 
@@ -31,7 +41,7 @@ const Login = () => {
     <div className="login-container">
       <h2>Sign In</h2>
       {isError && <p style={{ color: "red" }}>{message}</p>}
-      <form onSubmit={onSubmit}>
+      <form onSubmit={handleLogin}>
         <input
           type="email"
           name="email"

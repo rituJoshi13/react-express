@@ -21,10 +21,23 @@ const login = async (userData: any): Promise<LoggedInUser> => {
 const logout = () => {
   localStorage.removeItem("user");
 };
-
+const updatePassword = async (passwords: any, token: string) => {
+  const config = {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  };
+  const response = await axios.post(
+    API_URL + "update-password",
+    passwords,
+    config,
+  );
+  return response.data;
+};
 const authService = {
   login,
   logout,
+  updatePassword,
 };
 
 export default authService;

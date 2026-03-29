@@ -4,6 +4,7 @@ import { ToastContainer } from "./ToastContainer";
 import { useAppSelector, useAppDispatch } from "../app/hooks"; // Import your hooks
 import { logout, reset } from "../features/authSlice"; // Import actions
 import { Link, useNavigate } from "react-router-dom";
+import UpdatePasswordModal from "./UpdatePasswordModal.tsx";
 
 const AppLayout = ({ children }: { children: React.ReactNode }) => {
   const { user } = useAppSelector((state) => state.auth);
@@ -70,7 +71,9 @@ const AppLayout = ({ children }: { children: React.ReactNode }) => {
         </div>
       </nav>
 
-      <main className="max-w-7xl mx-auto px-6 py-8">{children}</main>
+      <main className="max-w-7xl mx-auto px-6 py-8">
+        {user?.isTemp ? <UpdatePasswordModal /> : children}
+      </main>
     </div>
   );
 };
